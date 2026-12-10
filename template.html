@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rifqi Motion Studio Welcome Robot</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0a1440; overflow: hidden; }
+  svg { display: block; width: 100vw; height: 100vh; }
+  text { font-family: "Arial Black", "Helvetica Neue", Impact, "DejaVu Sans", Arial, sans-serif; font-weight: 900; }
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A happy monitor-headed robot floats beside the text: Welcome to Rifqi Motion Studio">
+<defs>
+  <radialGradient id="gBg" cx=".3" cy=".5" r=".95"><stop offset="0" stop-color="#2f4cc0"/><stop offset=".5" stop-color="#16277a"/><stop offset="1" stop-color="#091138"/></radialGradient>
+  <radialGradient id="gFloor" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#6fe6ff" stop-opacity=".35"/><stop offset="1" stop-color="#6fe6ff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gPearl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c3d1f6"/></linearGradient>
+  <radialGradient id="gScreen" cx=".5" cy=".35" r=".85"><stop offset="0" stop-color="#22397f"/><stop offset="1" stop-color="#091031"/></radialGradient>
+  <linearGradient id="gCyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9afcff"/><stop offset="1" stop-color="#2dc6f0"/></linearGradient>
+  <linearGradient id="gCoral" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a86"/><stop offset="1" stop-color="#e8475a"/></linearGradient>
+  <radialGradient id="gBulb" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe0d6"/><stop offset=".45" stop-color="#ff7a6b"/><stop offset="1" stop-color="#d93c55"/></radialGradient>
+  <linearGradient id="gFlame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#9afcff"/><stop offset="1" stop-color="#2d7bf0" stop-opacity="0"/></linearGradient>
+  <linearGradient id="gW1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe0ff"/></linearGradient>
+  <linearGradient id="gW2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6fdff"/><stop offset="1" stop-color="#35c8f2"/></linearGradient>
+  <linearGradient id="gW3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb08a"/><stop offset="1" stop-color="#ff5d73"/></linearGradient>
+  <linearGradient id="gShine" gradientUnits="userSpaceOnUse" x1="-400" y1="-120" x2="-220" y2="0">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+
+  <path id="twkP" d="M0,-70 C8,-20 20,-8 70,0 C20,8 8,20 0,70 C-8,20 -20,8 -70,0 C-20,-8 -8,-20 0,-70Z"/>
+  <path id="segU" d="M0,-15 H64 A15,15 0 0 1 64,15 H0 A15,15 0 0 1 0,-15Z"/>
+  <path id="segF" d="M0,-13 H50 A13,13 0 0 1 50,13 H0 A13,13 0 0 1 0,-13Z"/>
+  <clipPath id="clipMouth"><path d="M-44,-122 H44 C44,-90 24,-72 0,-72 C-24,-72 -44,-90 -44,-122Z"/></clipPath>
+  <clipPath id="clipScreen"><rect x="-128" y="-240" width="256" height="178" rx="36"/></clipPath>
+</defs>
+
+<rect width="1600" height="900" fill="url(#gBg)"/>
+<ellipse cx="470" cy="800" rx="300" ry="46" fill="url(#gFloor)"/>
+<ellipse id="shadow" cx="470" cy="800" rx="150" ry="20" fill="#050b2b" opacity=".4"/>
+
+<!-- ================= ROBOT ================= -->
+<g id="robot" transform="translate(470 430)">
+  <!-- hover exhaust -->
+  <g id="exhaust"></g>
+  <g id="flame" transform="translate(0 176)">
+    <path d="M-24,0 C-32,40 -8,70 0,104 C8,70 32,40 24,0Z" fill="url(#gFlame)"/>
+    <path d="M-11,0 C-15,26 -4,44 0,64 C4,44 15,26 11,0Z" fill="#fff" opacity=".85"/>
+  </g>
+
+  <!-- left arm (relaxed) -->
+  <g id="armL" transform="translate(-88 44) scale(-1 1) rotate(64)">
+    <circle r="19" fill="#7d8fc7"/>
+    <use href="#segU" fill="url(#gPearl)" stroke="#aab8e6" stroke-width="2.5"/>
+    <g id="foreL" transform="translate(64 0)">
+      <use href="#segF" fill="url(#gPearl)" stroke="#aab8e6" stroke-width="2.5"/>
+      <rect x="40" y="-14" width="12" height="28" rx="5" fill="url(#gCoral)"/>
+      <g transform="translate(58 0)">
+        <path d="M0,-17 C14,-24 38,-24 46,-8 C52,6 46,24 28,26 C12,28 2,20 0,17Z" fill="url(#gPearl)" stroke="#aab8e6" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M18,-17 C20,-34 38,-38 42,-26 C34,-24 32,-18 32,-14Z" fill="url(#gPearl)" stroke="#aab8e6" stroke-width="2.5" stroke-linejoin="round"/>
+      </g>
+      <circle r="12" fill="#2a3a7a"/>
+    </g>
+  </g>
+
+  <!-- right arm (waving) -->
+  <g id="armR" transform="translate(88 44) rotate(-16)">
+    <circle r="19" fill="#7d8fc7"/>
+    <use href="#segU" fill="url(#gPearl)" stroke="#aab8e6" stroke-width="2.5"/>
+    <g id="foreR" transform="translate(64 0)">
+      <use href="#segF" fill="url(#gPearl)" stroke="#aab8e6" stroke-width="2.5"/>
+      <rect x="40" y="-14" width="12" height="28" rx="5" fill="url(#gCoral)"/>
+      <g id="handR" transform="translate(58 0)">
+        <path d="M0,-17 C14,-24 38,-24 46,-8 C52,6 46,24 28,26 C12,28 2,20 0,17Z" fill="url(#gPearl)" stroke="#aab8e6" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M18,-17 C20,-34 38,-38 42,-26 C34,-24 32,-18 32,-14Z" fill="url(#gPearl)" stroke="#aab8e6" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M30,-4 L47,-2 M30,8 L45,12" stroke="#aab8e6" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      </g>
+      <circle r="12" fill="#2a3a7a"/>
+    </g>
+  </g>
+
+  <!-- thruster nozzle + torso -->
+  <path d="M-38,148 H38 L26,176 H-26Z" fill="#2a3a7a"/>
+  <path d="M-34,152 H34" stroke="#4d62b8" stroke-width="3" stroke-linecap="round"/>
+  <path d="M-84,-24 C-100,40 -90,120 -46,148 C-18,162 18,162 46,148 C90,120 100,40 84,-24 C50,-38 -50,-38 -84,-24Z" fill="url(#gPearl)" stroke="#aab8e6" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M60,-30 C84,-26 100,40 90,100 C84,132 66,146 46,148 C76,110 82,40 60,-30Z" fill="#8ea0d8" opacity=".35"/>
+  <path d="M-70,-8 C-86,40 -80,90 -56,126" stroke="#fff" stroke-opacity=".7" stroke-width="8" stroke-linecap="round" fill="none"/>
+  <path d="M-62,136 C-30,148 30,148 62,136 L56,150 C30,160 -30,160 -56,150Z" fill="#7d8fc7"/>
+  <rect x="-52" y="16" width="104" height="80" rx="22" fill="#0f1a45"/>
+  <rect x="-52" y="16" width="104" height="80" rx="22" fill="none" stroke="#3b5bd6" stroke-width="3" opacity=".7"/>
+  <g id="heart" transform="translate(0 50)"><path d="M0,16 C-28,-6 -24,-32 -7,-30 C-2,-29 0,-24 0,-22 C0,-24 2,-29 7,-30 C24,-32 28,-6 0,16Z" fill="url(#gCoral)"/><path d="M-12,-18 C-16,-14 -16,-8 -13,-4" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round" fill="none"/></g>
+  <circle id="led0" cx="-28" cy="82" r="4" fill="#9afcff"/><circle id="led1" cx="0" cy="82" r="4" fill="#9dffc8"/><circle id="led2" cx="28" cy="82" r="4" fill="#ffe08a"/>
+
+  <!-- neck -->
+  <rect x="-28" y="-46" width="56" height="28" rx="8" fill="#7d8fc7"/>
+  <path d="M-28,-36 H28 M-28,-28 H28" stroke="#5b6fb0" stroke-width="3"/>
+
+  <!-- head / monitor -->
+  <g id="head" transform="rotate(0 0 -40)">
+    <!-- antenna -->
+    <g id="ant" transform="translate(0 -262)">
+      <path d="M0,4 C-5,-20 7,-34 0,-52" stroke="#b4c0ea" stroke-width="8" stroke-linecap="round" fill="none"/>
+      <circle id="bulbGlow" cy="-62" r="28" fill="#ff7a6b" opacity=".35"/>
+      <circle cy="-62" r="17" fill="url(#gBulb)"/>
+      <circle cx="-5" cy="-68" r="5" fill="#fff" opacity=".8"/>
+    </g>
+    <!-- ear panels -->
+    <rect x="-178" y="-192" width="34" height="84" rx="15" fill="url(#gCoral)"/>
+    <rect x="144" y="-192" width="34" height="84" rx="15" fill="url(#gCoral)"/>
+    <rect x="-170" y="-176" width="8" height="52" rx="4" fill="#fff" opacity=".35"/>
+    <rect x="152" y="-176" width="8" height="52" rx="4" fill="#fff" opacity=".35"/>
+    <!-- bezel -->
+    <rect x="-150" y="-262" width="300" height="222" rx="54" fill="url(#gPearl)" stroke="#aab8e6" stroke-width="3"/>
+    <path d="M110,-258 C140,-250 152,-210 148,-150 C146,-100 130,-60 100,-44 C128,-80 134,-150 110,-258Z" fill="#8ea0d8" opacity=".3"/>
+    <rect x="-128" y="-240" width="256" height="178" rx="36" fill="url(#gScreen)"/>
+    <g clip-path="url(#clipScreen)">
+      <path d="M-128,-196 H128 M-128,-168 H128 M-128,-140 H128 M-128,-112 H128 M-128,-84 H128" stroke="#5f86ff" stroke-width="2" opacity=".12"/>
+      <!-- face -->
+      <g id="face" transform="translate(0 0)">
+        <g id="eyes">
+          <g fill="none" stroke-linecap="round">
+            <path d="M-80,-146 Q-52,-196 -24,-146" stroke="#2dc6f0" stroke-opacity=".28" stroke-width="28"/>
+            <path d="M24,-146 Q52,-196 80,-146" stroke="#2dc6f0" stroke-opacity=".28" stroke-width="28"/>
+            <path d="M-80,-146 Q-52,-196 -24,-146" stroke="url(#gCyan)" stroke-width="15"/>
+            <path d="M24,-146 Q52,-196 80,-146" stroke="url(#gCyan)" stroke-width="15"/>
+          </g>
+        </g>
+        <g id="mouth">
+          <path d="M-44,-122 H44 C44,-90 24,-72 0,-72 C-24,-72 -44,-90 -44,-122Z" fill="url(#gCyan)"/>
+          <g clip-path="url(#clipMouth)"><ellipse cx="0" cy="-70" rx="30" ry="20" fill="#ff7a96"/></g>
+          <path d="M-34,-114 H34" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/>
+        </g>
+        <ellipse id="cheekL" cx="-100" cy="-112" rx="20" ry="11" fill="#ff7a9a" opacity=".55"/>
+        <ellipse id="cheekR" cx="100" cy="-112" rx="20" ry="11" fill="#ff7a9a" opacity=".55"/>
+        <use id="spk0" href="#twkP" fill="#e8fdff" transform="translate(100 -206) scale(.2)"/>
+        <use id="spk1" href="#twkP" fill="#9afcff" transform="translate(-108 -208) scale(.12)"/>
+      </g>
+      <path d="M-112,-222 C-60,-238 40,-238 100,-228 L90,-196 C30,-208 -60,-206 -114,-192Z" fill="#fff" opacity=".09"/>
+    </g>
+    <rect x="-128" y="-240" width="256" height="178" rx="36" fill="none" stroke="#3b5bd6" stroke-width="4" opacity=".6"/>
+  </g>
+</g>
+
+<!-- ================= TEXT ================= -->
+<g id="textBlock">
+  <g id="w0" opacity="0">
+    <text x="0" y="0" font-size="40" textLength="330" lengthAdjust="spacingAndGlyphs" fill="#9afcff">WELCOME TO</text>
+  </g>
+  <g id="w1">
+    <text x="6" y="7" font-size="128" textLength="470" lengthAdjust="spacingAndGlyphs" fill="#050b26" opacity=".45">RIFQI</text>
+    <text x="0" y="0" font-size="128" textLength="470" lengthAdjust="spacingAndGlyphs" fill="url(#gW1)">RIFQI</text>
+    <text x="0" y="0" font-size="128" textLength="470" lengthAdjust="spacingAndGlyphs" fill="url(#gShine)">RIFQI</text>
+  </g>
+  <g id="w2">
+    <text x="6" y="7" font-size="128" textLength="600" lengthAdjust="spacingAndGlyphs" fill="#050b26" opacity=".45">MOTION</text>
+    <text x="0" y="0" font-size="128" textLength="600" lengthAdjust="spacingAndGlyphs" fill="url(#gW2)">MOTION</text>
+    <text x="0" y="0" font-size="128" textLength="600" lengthAdjust="spacingAndGlyphs" fill="url(#gShine)">MOTION</text>
+  </g>
+  <g id="w3">
+    <text x="6" y="7" font-size="128" textLength="590" lengthAdjust="spacingAndGlyphs" fill="#050b26" opacity=".45">STUDIO</text>
+    <text x="0" y="0" font-size="128" textLength="590" lengthAdjust="spacingAndGlyphs" fill="url(#gW3)">STUDIO</text>
+    <text x="0" y="0" font-size="128" textLength="590" lengthAdjust="spacingAndGlyphs" fill="url(#gShine)">STUDIO</text>
+  </g>
+  <path id="underline" stroke="#ffd36a" stroke-width="11" stroke-linecap="round" fill="none"/>
+</g>
+</svg>
+
+<script>
+(() => {
+  const TAU = Math.PI * 2, LOOP = 10;
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const sm = (t, a, b) => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x); };
+  const spring = (u, k, w) => u <= 0 ? 0 : 1 - Math.exp(-k * u) * Math.cos(w * u);
+  const decay = (u, k, w) => u <= 0 ? 0 : Math.exp(-k * u) * Math.cos(w * u);
+  const s = (t, c, p = 0) => Math.sin(TAU * c * t / LOOP + p);
+  const f = n => n.toFixed(2);
+
+  const robot = $('robot'), head = $('head'), ant = $('ant'), bulbGlow = $('bulbGlow');
+  const flame = $('flame'), face = $('face'), eyes = $('eyes'), mouth = $('mouth');
+  const cheekL = $('cheekL'), cheekR = $('cheekR'), spk0 = $('spk0'), spk1 = $('spk1');
+  const armL = $('armL'), foreL = $('foreL'), armR = $('armR'), foreR = $('foreR'), handR = $('handR');
+  const heart = $('heart'), shadow = $('shadow');
+  const leds = [$('led0'), $('led1'), $('led2')];
+  const words = [$('w0'), $('w1'), $('w2'), $('w3')];
+  const shine = $('gShine'), under = $('underline'), exhaust = $('exhaust');
+  const ULEN = under.getTotalLength();
+  under.setAttribute('stroke-dasharray', ULEN);
+
+  // exhaust particles
+  const NP = 8, parts = [];
+  for (let i = 0; i < NP; i++) {
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('fill', '#bff8ff'); exhaust.appendChild(c); parts.push(c);
+  }
+
+  const TX = 840, BASE = [292, 410, 540, 670];
+
+  function render(ta) {
+    const T = ta % LOOP;
+    const x = clamp(ta / 1.3) - 1, k = ta > 2 ? 1 : 1 + 2.4 * x * x * x + 1.4 * x * x;
+
+    /* ---- robot hover physics ---- */
+    const bob = 16 * s(T, 2, 0) + 3 * s(T, 6, 1);
+    const drift = 12 * s(T, 1, .6);
+    const tilt = 2.2 * s(T, 2, -1.2) + 1.2 * s(T, 1, .3);
+    robot.setAttribute('transform',
+      `translate(${f(470 + drift - 760 * (1 - k))} ${f(430 + bob)}) rotate(${f(tilt - 16 * (1 - k))})`);
+
+    // head & antenna follow with lag (secondary motion)
+    head.setAttribute('transform', `rotate(${f(3.2 * s(T, 2, -2) + 2 * s(T, 1, .2))} 0 -40)`);
+    ant.setAttribute('transform', `translate(0 -262) rotate(${f(-12 * s(T, 2, -2.8) - 5 * s(T, 6, 0))})`);
+    bulbGlow.setAttribute('opacity', f(.3 + .3 * s(T, 4, 0)));
+
+    /* ---- happy face ---- */
+    const bl = (a) => (T > a && T < a + .16) ? Math.sin(Math.PI * (T - a) / .16) : 0;
+    const blink = Math.max(bl(3.2), bl(7.9), bl(8.15));
+    face.setAttribute('transform', `translate(4 ${f(3 * s(T, 6, 0))})`);
+    eyes.setAttribute('transform', `translate(0 -146) scale(1 ${f(1 - .88 * blink)}) translate(0 146)`);
+    mouth.setAttribute('transform', `translate(0 -122) scale(1 ${f(1 + .08 * s(T, 6, .6))}) translate(0 122)`);
+    cheekL.setAttribute('opacity', f(.5 + .15 * s(T, 4, 0)));
+    cheekR.setAttribute('opacity', f(.5 + .15 * s(T, 4, 0)));
+    spk0.setAttribute('transform', `translate(100 -206) scale(${f(.2 + .09 * s(T, 5, 0))}) rotate(${f(30 * s(T, 2, 0))})`);
+    spk1.setAttribute('transform', `translate(-108 -208) scale(${f(.12 + .06 * s(T, 5, 2))})`);
+
+    /* ---- thruster ---- */
+    const thrust = -Math.cos(TAU * 2 * T / LOOP) * .16;
+    const fy = 1 + .12 * s(T, 23, 0) + .07 * s(T, 37, 1) + thrust;
+    flame.setAttribute('transform', `translate(0 176) scale(${f(1 - .05 * s(T, 31, 0))} ${f(fy)})`);
+    parts.forEach((c, i) => {
+      const q = ((T / 1.25) + i / NP) % 1;
+      c.setAttribute('cx', f((i % 2 ? 1 : -1) * (5 + 16 * q) + 5 * Math.sin(TAU * (q * 2 + i / 3))));
+      c.setAttribute('cy', f(190 + 150 * q));
+      c.setAttribute('r', f(7 * (1 - q) + .6));
+      c.setAttribute('opacity', f(.75 * (1 - q)));
+    });
+
+    /* ---- arms: waving with follow-through ---- */
+    const env = .85 + .15 * s(T, 1, .5);
+    armR.setAttribute('transform', `translate(88 44) rotate(${f(-16 + 4 * s(T, 2, -.8) + 3 * s(T, 6, -.5) * env)})`);
+    foreR.setAttribute('transform', `translate(64 0) rotate(${f(-44 + 24 * env * s(T, 6, -.9))})`);
+    handR.setAttribute('transform', `translate(58 0) rotate(${f(9 * s(T, 6, -1.6))})`);
+    armL.setAttribute('transform', `translate(-88 44) scale(-1 1) rotate(${f(64 + 5 * s(T, 2, -1.4))})`);
+    foreL.setAttribute('transform', `translate(64 0) rotate(${f(14 + 7 * s(T, 2, -2.1))})`);
+
+    /* ---- chest ---- */
+    const hb = Math.pow(Math.max(0, s(T, 6, 0)), 3);
+    heart.setAttribute('transform', `translate(0 50) scale(${f(1 + .16 * hb)})`);
+    leds.forEach((l, i) => l.setAttribute('opacity', f(.45 + .55 * (.5 + .5 * s(T, 3 + i, i * 1.7)))));
+
+    /* ---- ground shadow ---- */
+    const h = -bob / 19;
+    shadow.setAttribute('cx', f(470 + drift - 760 * (1 - k)));
+    shadow.setAttribute('rx', f((150 - 14 * h) * (.4 + .6 * k)));
+    shadow.setAttribute('opacity', f((.4 - .06 * h) * k));
+
+    /* ---- text ---- */
+    const wake = sm(ta, 1.8, 2.6);
+    const w0 = sm(ta, .7, 1.2);
+    words[0].setAttribute('opacity', f(w0));
+    words[0].setAttribute('transform', `translate(${f(TX + 90 * (1 - w0))} ${BASE[0]})`);
+    for (let i = 1; i <= 3; i++) {
+      const u = ta - (0.95 + (i - 1) * .17);
+      const sp = ta > 3 ? 1 : spring(u, 6, 11);
+      const rot = ta > 3 ? 0 : -6 * decay(u, 5, 10);
+      const bobW = 5 * s(T, 2, -.5 + i * .7) * wake;
+      words[i].setAttribute('transform', `translate(${TX} ${f(BASE[i] + bobW)}) rotate(${f(rot)}) scale(${f(Math.max(sp, .001))})`);
+      words[i].setAttribute('visibility', u <= 0 && ta < 3 ? 'hidden' : 'visible');
+    }
+    // light sweep once per loop
+    const sp0 = T > 6 && T < 8.4 ? -260 + (T - 6) / 2.4 * 1200 : -600;
+    shine.setAttribute('x1', f(sp0)); shine.setAttribute('x2', f(sp0 + 190));
+    // underline draws in
+    const ud = ta > 3 ? 1 : sm(ta, 1.7, 2.4);
+    under.setAttribute('stroke-dashoffset', f(ULEN * (1 - ud)));
+    under.setAttribute('opacity', ud > 0 ? 1 : 0);
+  }
+
+  const params = new URLSearchParams(location.search);
+  if (params.has('t')) { render(parseFloat(params.get('t'))); window.__ready = true; return; }
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { render(13); return; }
+  const t0 = performance.now();
+  const frame = now => { render((now - t0) / 1000 + 0); requestAnimationFrame(frame); };
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
