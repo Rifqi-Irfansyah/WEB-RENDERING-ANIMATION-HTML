@@ -3,7 +3,7 @@
 const WORK_KEY = 'rifqi-local-work-v1';
 const SETTINGS_KEY = 'rifqi-local-settings-v1';
 const API_KEY = 'rifqi-local-api-v1';
-const THEME_KEY = 'rifqi-theme-v1';
+const THEME_KEY = 'rifqi-theme-v2';
 const PREVIEW_KEY = 'rifqi-preview-enabled-v1';
 const LEGACY_KEYS = {
     work: 'airskyy-local-work-v1',
@@ -180,7 +180,7 @@ document.querySelectorAll('[data-ui-theme]').forEach(button => {
 $('themeToggleMobile').onclick = () => {
     applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 };
-applyTheme(localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light');
+applyTheme(localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark');
 
 function kodeLabel(entry) {
     const index = entry ? state.codes.findIndex(item => item.id === entry.id) : -1;
