@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rifqi Motion Studio — Local</title>
+<link rel="icon" type="image/svg+xml" href="./assets/logo/logo.svg">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="logo"><img src="./assets/logo/logo.svg" alt="Rifqi Motion Studio logo"></div>
+      <div>
+        <h1>Rifqi Motion Studio</h1>
+        <small>Code → Video · Local Renderer</small>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="local-status"><i></i><span id="engineStatus">Menghubungkan ke engine...</span></span>
+      <div class="theme-switch" role="group" aria-label="Tema tampilan">
+        <button type="button" data-ui-theme="light" aria-pressed="true" title="Light mode" aria-label="Light mode">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        </button>
+        <button type="button" data-ui-theme="dark" aria-pressed="false" title="Dark mode" aria-label="Dark mode">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20.8 13.1A8.7 8.7 0 0 1 10.9 3.2 8.8 8.8 0 1 0 20.8 13.1Z"/></svg>
+        </button>
+      </div>
+      <button class="theme-toggle-mobile icon-only" id="themeToggleMobile" type="button" title="Dark mode" aria-label="Dark mode"></button>
+    </div>
+  </div>
+</header>
+
+<div class="modal" id="saveNotice" hidden>
+  <div class="confirm-dialog" role="alertdialog" aria-modal="true">
+    <button class="btn dialog-close" id="saveNoticeClose" type="button" aria-label="Tutup">×</button>
+    <div class="confirm-icon">✓</div>
+    <h2>Berhasil</h2>
+    <p id="saveNoticeText">Kode berhasil disimpan.</p>
+    <button class="btn primary" id="saveNoticeOk" type="button">Oke</button>
+  </div>
+</div>
+
+<div class="modal" id="appNotice" hidden>
+  <div class="confirm-dialog" role="alertdialog" aria-modal="true">
+    <button class="btn dialog-close" id="appNoticeClose" type="button" aria-label="Tutup">×</button>
+    <div class="confirm-icon" style="border-color:var(--danger);color:var(--danger)">!</div>
+    <h2 id="appNoticeTitle">Pemberitahuan</h2>
+    <p id="appNoticeText"></p>
+    <button class="btn primary" id="appNoticeOk" type="button">Mengerti</button>
+  </div>
+</div>
+
+<div class="modal" id="promptModal" hidden>
+  <div class="dialog wide" role="dialog" aria-modal="true">
+    <div class="dialog-head"><h2>Buat Prompt Code</h2><button class="btn dialog-close" id="promptCloseBtn" type="button" aria-label="Tutup">×</button></div>
+    <div class="dialog-body">
+      <p>Pilih gaya, jenis animasi, tema, dan durasi. Prompt akan disalin ke clipboard untuk dipakai ke AI favoritmu.</p>
+      <div class="prompt-grid">
+        <label class="field"><span>Style desain</span>
+          <select class="select" id="promptStyle">
+            <option>modern minimal</option><option>futuristic cinematic</option><option>bold editorial</option>
+            <option>playful colorful</option><option>luxury premium</option><option>dark neon</option>
+            <option>clean corporate</option><option>flat vector</option><option>isometric</option>
+            <option>glassmorphism</option><option>gradient mesh</option><option>cyberpunk</option>
+            <option>elegant monochrome</option><option>geometric abstract</option><option>soft pastel</option>
+          </select>
+        </label>
+        <label class="field"><span>Jenis animasi</span>
+          <select class="select" id="promptAnimation">
+            <option>abstract visual opener</option><option>geometric form reveal</option><option>kinetic shape animation</option>
+            <option>data visualization</option><option>explainer animation</option><option>infographic animation</option>
+            <option>abstract cinematic sequence</option><option>generic technology concept visual</option>
+          </select>
+        </label>
+        <label class="field"><span>Tema / industri</span>
+          <select class="select" id="promptTheme">
+            <option>AI and technology</option><option>healthcare and medical</option><option>smart city</option>
+            <option>green energy</option><option>sustainability</option><option>science and research</option>
+            <option>space and astronomy</option><option>business and finance</option><option>education</option>
+          </select>
+        </label>
+        <label class="field"><span>Durasi animasi (detik)</span><input class="input" id="promptDuration" type="number" min="1" max="120" step="0.5" value="10"></label>
+      </div>
+      <div class="grid">
+        <label class="field"><span>FPS</span><select class="select" id="promptFps"><option>30</option><option selected>60</option></select></label>
+        <label class="field"><span>Transparent</span><select class="select" id="promptTransparent"><option value="no">Tidak</option><option value="yes">Ya</option></select></label>
+      </div>
+      <label class="field prompt-avoid-label" style="margin-top:14px"><span>Konsep yang harus dihindari (opsional)</span><textarea class="prompt-output prompt-avoid-input" id="promptAvoid" rows="3" placeholder="Contoh: bumi berputar, dashboard kota, palet teal"></textarea></label>
+      <button class="btn primary prompt-generate-btn" id="promptGenerateBtn" type="button">Generate</button>
+      <label class="field prompt-output-label" style="margin-top:16px"><span>Master prompt</span><textarea class="prompt-output" id="promptOutput" readonly placeholder="Master prompt akan muncul di sini..."></textarea></label>
+      <div class="prompt-copy-status" id="promptCopyStatus"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="apiModal" hidden>
+  <div class="dialog" role="dialog" aria-modal="true">
+    <div class="dialog-head"><h2>Pengaturan API</h2><button class="btn dialog-close" id="apiCloseBtn" type="button" aria-label="Tutup">×</button></div>
+    <div class="dialog-body">
+      <label class="field"><span>AI Provider</span><select class="select" id="apiProvider"><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option><option value="openrouter">OpenRouter</option><option value="groq">Groq</option></select></label>
+      <label class="field" style="margin-top:12px"><span>API Endpoint</span><input class="input" id="apiEndpoint" type="text" readonly></label>
+      <label class="field" style="margin-top:12px"><span>API Keys (satu per baris)</span><textarea class="api-keys-input" id="apiKeys" spellcheck="false" placeholder="Masukkan API key..."></textarea></label>
+      <label class="field" style="margin-top:12px"><span>Model</span><input class="input" id="apiModel" placeholder="Contoh: gpt-4o-mini"></label>
+      <div class="api-model-status muted" id="apiModelStatus">Catatan: kunci disimpan hanya di browser lokal dan tidak dikirim ke server render.</div>
+      <div class="dialog-actions"><button class="btn" id="apiCloseBottom" type="button">Close</button><button class="btn primary" id="apiSaveBtn" type="button">Save</button></div>
+      <div class="api-save-status" id="apiSaveStatus"></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <section class="card" id="preview-panel">
+    <div class="section-heading preview-heading">
+      <h2 id="kodeHeading">Kode 01</h2>
+      <span class="code-title-display" id="codeTitleDisplay" title="Judul kode">Tanpa judul</span>
+    </div>
+    <div class="pad">
+      <div class="render-toolbar" aria-label="Render dan unduh kode terpilih">
+        <button class="btn icon-only" id="previewToggleBtn" type="button" title="Matikan preview untuk menghemat memori" aria-label="Preview ON"></button>
+        <button class="btn icon-only" id="refreshBtn" type="button" title="Refresh preview" aria-label="Refresh"></button>
+        <button class="btn icon-only" id="fullscreenBtn" type="button" title="Preview layar penuh" aria-label="Preview"></button>
+        <button type="button" class="btn primary icon-only" id="renderBtn" title="Render kode terpilih" aria-label="Render kode terpilih"></button>
+        <button type="button" class="btn danger icon-only" id="cancelRenderBtn" hidden title="Batalkan" aria-label="Batalkan"></button>
+        <button type="button" class="btn icon-only" id="downloadSelectedBtn" disabled title="Unduh kode terpilih" aria-label="Unduh kode terpilih"></button>
+        <button type="button" class="btn icon-only" id="addCodeBtn" title="Tambah kode" aria-label="Tambah kode"></button>
+        <button type="button" class="btn danger icon-only" id="removeCodeBtn" title="Hapus kode" aria-label="Hapus kode"></button>
+      </div>
+      <div class="preview-shell" id="previewShell">
+        <div class="preview" id="preview"><iframe id="frame" sandbox="allow-scripts allow-same-origin"></iframe></div>
+      </div>
+      <nav class="code-shortcuts" id="codeShortcuts" aria-label="Pilih kode"></nav>
+    </div>
+  </section>
+
+  <section class="card" id="code">
+    <h2>HTML / JS</h2>
+    <div class="pad">
+      <div class="code-toolbar" aria-label="Aksi kode">
+        <input id="htmlFiles" type="file" accept=".html,.htm,text/html" multiple hidden>
+        <button class="btn icon-only" id="uploadHtml" type="button" title="Unggah HTML" aria-label="Unggah HTML"></button>
+        <button class="btn icon-only" id="promptCodeBtn" type="button" title="Buat Prompt Code" aria-label="Buat Prompt Code"></button>
+        <button class="btn icon-only" id="saveWorkBtn" type="button" title="Simpan Code" aria-label="Simpan Code"></button>
+        <button class="btn icon-only" id="apiSettingsBtn" type="button" title="Pengaturan API" aria-label="Pengaturan API"></button>
+      </div>
+      <div id="codeList"></div>
+    </div>
+  </section>
+
+  <div class="panel-splitter" id="codePreviewSplitter" role="separator" aria-orientation="vertical" tabindex="0"></div>
+  <div class="panel-splitter preview-settings-splitter" id="previewSettingsSplitter" role="separator" aria-orientation="vertical" tabindex="0"></div>
+
+  <section class="card" id="settings">
+    <div class="section-heading"><h2>Export</h2><button class="btn settings-save-btn" id="saveExportSettings" type="button">Simpan pengaturan</button></div>
+    <div class="pad">
+      <div class="field">
+        <label class="field-label">Resolution Preset</label>
+        <div class="resolution-row">
+          <span class="select-wrap resolution-select-wrap">
+            <select class="select" id="sizeChoices" aria-label="Ukuran resolusi"></select>
+          </span>
+          <div class="orientation-choices" id="orientationChoices" role="group" aria-label="Orientasi"></div>
+        </div>
+      </div>
+      <div class="grid">
+        <label class="field"><span class="field-label">Width</span><input class="input" id="width" type="number" value="3840" min="128" max="7680"></label>
+        <label class="field"><span class="field-label">Height</span><input class="input" id="height" type="number" value="2160" min="128" max="7680"></label>
+      </div>
+      <div class="grid3">
+        <label class="field"><span class="field-label">FPS</span><select class="select" id="fps"><option>24</option><option>25</option><option>30</option><option selected>60</option></select></label>
+        <label class="field"><span class="field-label">Duration (sec)</span><input class="input" id="duration" type="number" value="10" min="0.5" max="120" step="0.5"></label>
+      </div>
+      <label class="field output-field" for="outputFormat"><span class="field-label">Tipe File</span>
+        <span class="select-wrap"><select class="select" id="outputFormat"><option value="mp4">MP4 • H.264</option><option value="mov" selected>MOV • ProRes</option></select></span>
+      </label>
+      <label class="field output-field" for="encoder" style="margin-top:10px"><span class="field-label">Encoder Video</span>
+        <span class="select-wrap"><select class="select" id="encoder"><option value="libx264">CPU (libx264 / ProRes)</option><option value="nvenc">GPU NVIDIA (NVENC H.264)</option></select></span>
+      </label>
+      <div class="muted" id="formatInfo" style="margin-top:7px;font-size:11px">MOV memakai ProRes 422 HQ (10-bit). Jika transparan aktif, memakai ProRes 4444 dengan alpha.</div>
+      <label class="field transparent-toggle" style="margin-top:12px"><input type="checkbox" id="transparentBackground"><span>Transparent background</span></label>
+      <div class="divider"></div>
+      <label class="field"><span class="field-label">Audio (opsional)</span><input class="input" id="audio" type="file" accept="audio/*"></label>
+      <div style="height:12px"></div>
+      <div class="export-actions" aria-label="Render dan unduh semua">
+        <button type="button" class="btn primary" id="renderAllBtn">Render semua</button>
+        <button type="button" class="btn" id="downloadAllBtn" disabled>Unduh semua</button>
+      </div>
+      <div style="height:12px"></div>
+      <div class="status">
+        <div class="status-head"><b id="statusText">Ready</b><span class="mono" id="progressText">0%</span></div>
+        <div class="bar"><i id="progressBar"></i></div>
+        <div class="muted" style="margin-top:8px;font-size:11px" id="statusDetail">Belum ada job.</div>
+        <div id="results" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>
