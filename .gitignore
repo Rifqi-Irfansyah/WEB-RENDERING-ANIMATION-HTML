@@ -2,3 +2,5 @@ node_modules/
 renders/
 *.log
 *.txt
+.vercel
+.env*
