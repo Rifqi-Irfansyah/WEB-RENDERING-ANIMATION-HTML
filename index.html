@@ -154,6 +154,13 @@
   <section class="card" id="settings">
     <div class="section-heading"><h2>Export</h2><button class="btn settings-save-btn" id="saveExportSettings" type="button">Simpan pengaturan</button></div>
     <div class="pad">
+      <label class="field output-field" for="renderEngine"><span class="field-label">Render di</span>
+        <span class="select-wrap"><select class="select" id="renderEngine">
+          <option value="browser" selected>Browser • komputer kamu (ringan untuk server)</option>
+          <option value="server">Server lokal • npm start (ProRes/MOV, transparan)</option>
+        </select></span>
+      </label>
+      <div class="muted" id="engineInfo" style="margin-top:7px;font-size:11px;margin-bottom:12px">Render berjalan di browser kamu. Server hanya dipakai jika kamu pilih mode server lokal.</div>
       <div class="field">
         <label class="field-label">Resolution Preset</label>
         <div class="resolution-row">
@@ -197,6 +204,7 @@
   </section>
 </div>
 
+<script type="module" src="./browser-renderer.js"></script>
 <script src="./app.js"></script>
 </body>
 </html>

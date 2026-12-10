@@ -31,6 +31,7 @@ const fpsEl = $('fps');
 const durationEl = $('duration');
 const outputFormatEl = $('outputFormat');
 const encoderEl = $('encoder');
+const engineEl = $('renderEngine');
 const transparentEl = $('transparentBackground');
 const audioEl = $('audio');
 const renderBtn = $('renderBtn');
@@ -63,8 +64,11 @@ const apiEndpoints = {
 const state = {
     codes: [],
     activeId: null,
+    audioFile: null,
     audioPath: null,
     audioName: '',
+    serverAvailable: false,
+    abortController: null,
     currentJob: null,
     polling: false,
     previewTimer: null,
@@ -559,6 +563,7 @@ $('saveWorkBtn').onclick = () => {
 
 function currentSettings() {
     return {
+        engine: engineEl ? engineEl.value : 'browser',
         width: clampInt(widthEl.value, 128, 7680, 1920),
         height: clampInt(heightEl.value, 128, 7680, 1080),
         fps: Number(fpsEl.value) || 30,
@@ -608,27 +613,56 @@ function renderResolutionChoices(orientation) {
 }
 
 function updateSettingsUI() {
-    const { width, height, format, transparent, encoder } = currentSettings();
+    const { width, height, format, transparent, encoder, engine } = currentSettings();
+    const browserEngine = engine !== 'server';
     const orientation = width >= height ? 'landscape' : 'portrait';
     renderResolutionChoices(orientation);
+    if (outputFormatEl) {
+        const movOption = outputFormatEl.querySelector('option[value="mov"]');
+        if (movOption) movOption.disabled = browserEngine;
+        if (browserEngine && outputFormatEl.value === 'mov') outputFormatEl.value = 'mp4';
+        outputFormatEl.disabled = browserEngine;
+    }
+    const engineInfo = $('engineInfo');
+    if (engineInfo) {
+        engineInfo.textContent = browserEngine
+            ? 'Render berjalan di browser kamu (WebCodecs). Server tidak dipakai sama sekali.'
+            : (state.serverAvailable
+                ? 'Render memakai server lokal (Chrome + FFmpeg). Pastikan npm start berjalan.'
+                : 'Server lokal tidak tersedia di deployment ini.');
+    }
+    if (engineEl) {
+        const serverOption = engineEl.querySelector('option[value="server"]');
+        if (serverOption) {
+            serverOption.disabled = !state.serverAvailable;
+            serverOption.textContent = state.serverAvailable
+                ? 'Server lokal • npm start (ProRes/MOV, transparan)'
+                : 'Server lokal • tidak tersedia';
+        }
+    }
+
     const size = `${width}x${height}`;
     const sizeSelect = $('sizeChoices');
     if (sizeSelect && sizePresets[size]) sizeSelect.value = size;
     else if (sizeSelect) sizeSelect.value = '';
     preview.style.aspectRatio = `${width} / ${height}`;
     preview.classList.toggle('transparent', transparent);
+    if (transparentEl) transparentEl.disabled = browserEngine;
     if (encoderEl) {
         const nvencBlocked = format === 'mov' && transparent;
-        encoderEl.disabled = nvencBlocked;
-        encoderEl.title = nvencBlocked
-            ? 'MOV transparan butuh ProRes 4444 alpha (CPU). Matikan transparan untuk pakai NVENC.'
-            : 'Pilih encoder (NVENC = GPU NVIDIA).';
-        if (nvencBlocked && encoderEl.value === 'nvenc') {
-            // keep selection but encoding will fall back to ProRes; inform via text below
-        }
+        encoderEl.disabled = browserEngine || nvencBlocked;
+        encoderEl.title = browserEngine
+            ? 'Mode browser memakai encoder H.264 bawaan browser.'
+            : (nvencBlocked
+                ? 'MOV transparan butuh ProRes 4444 alpha (CPU). Matikan transparan untuk pakai NVENC.'
+                : 'Pilih encoder (NVENC = GPU NVIDIA).');
     }
     requestPreviewResize();
-    if (format === 'mov') {
+    if (browserEngine) {
+        $('formatInfo').textContent = transparent
+            ? 'Browser: MP4 H.264. Background transparan tidak didukung di browser (alpha dibuang) — pakai server lokal untuk ProRes 4444.'
+            : 'Browser: MP4 H.264 via WebCodecs + AAC opsional. Render memakai CPU/GPU komputer kamu.';
+    } else if (format === 'mov') {
         if (transparent) {
             $('formatInfo').textContent = 'MOV transparan: ProRes 4444 10-bit + alpha (CPU). NVENC tidak mendukung alpha.';
         } else if (encoder === 'nvenc') {
@@ -663,7 +697,7 @@ $('sizeChoices').addEventListener('change', event => {
 document.querySelectorAll('#orientationChoices button').forEach(button => button.onclick = () => {
     renderResolutionChoices(button.dataset.orientation);
 });
-[widthEl, heightEl, fpsEl, durationEl, outputFormatEl, encoderEl].filter(Boolean).forEach(input => {
+[widthEl, heightEl, fpsEl, durationEl, outputFormatEl, encoderEl, engineEl].filter(Boolean).forEach(input => {
     const handle = () => {
         updateSettingsUI();
         if (input === fpsEl) schedulePreview();
@@ -678,35 +712,39 @@ $('saveExportSettings').onclick = () => {
     showSaveNotice('Pengaturan export tersimpan.');
 };
 
-audioEl.addEventListener('change', async () => {
+audioEl.addEventListener('change', () => {
     const file = audioEl.files && audioEl.files[0];
-    if (!file) {
-        state.audioPath = null;
-        state.audioName = '';
-        statusDetail.textContent = 'Audio tidak dipakai.';
-        return;
-    }
-    statusDetail.textContent = `Mengunggah audio: ${file.name}...`;
-    try {
-        const response = await fetch(`/api/audio?name=${encodeURIComponent(file.name)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': file.type || 'application/octet-stream' },
-            body: file
-        });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Gagal mengunggah audio.');
-        state.audioPath = data.path;
-        state.audioName = data.name;
-        statusDetail.textContent = `Audio siap: ${data.name} (${(data.size/1024/1024).toFixed(1)} MB)`;
-    } catch (error) {
-        audioEl.value = '';
-        statusDetail.textContent = `Audio gagal diunggah: ${error.message}`;
-    }
+    state.audioFile = file || null;
+    state.audioPath = null;
+    state.audioName = file ? file.name : '';
+    statusDetail.textContent = file
+        ? `Audio dipilih: ${file.name} (${(file.size / 1024 / 1024).toFixed(1)} MB).`
+        : 'Audio tidak dipakai.';
 });
+
+async function uploadAudioForServer() {
+    if (!state.audioFile) return null;
+    const file = state.audioFile;
+    const response = await fetch(`/api/audio?name=${encodeURIComponent(file.name)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': file.type || 'application/octet-stream' },
+        body: file
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Gagal mengunggah audio.');
+    state.audioPath = data.path;
+    return data.path;
+}
 
 async function startRender(entries, renderingIds, label) {
     if (state.currentJob && !['done', 'error', 'canceled'].includes(state.currentJob.state)) return;
     if (!entries.length) return;
+    const engine = engineEl ? engineEl.value : 'browser';
+    if (engine === 'browser') return startBrowserRender(entries, renderingIds, label);
+    if (!state.serverAvailable) {
+        showNotice('Server lokal tidak tersedia', 'Deployment ini tidak punya server render. Pilih mode Browser, atau jalankan npm start di komputer lalu buka localhost:4173.');
+        return;
+    }
     const settings = currentSettings();
     const items = entries.map(entry => ({
         name: kodeLabel(entry),
@@ -727,6 +765,7 @@ async function startRender(entries, renderingIds, label) {
     progressText.textContent = '0%';
     resultsEl.innerHTML = '';
     try {
+        const audioPath = await uploadAudioForServer();
         const response = await fetch('/api/render', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -734,7 +773,7 @@ async function startRender(entries, renderingIds, label) {
                 ...settings,
                 designWidth: Math.max(240, Math.round(frame.clientWidth || 640)),
                 designHeight: Math.max(135, Math.round(frame.clientHeight || 360)),
-                audioPath: state.audioPath,
+                audioPath,
                 items
             })
         });
@@ -748,6 +787,137 @@ async function startRender(entries, renderingIds, label) {
         statusText.textContent = 'Gagal';
         statusDetail.textContent = error.message;
         showNotice('Render gagal', error.message);
+    }
+}
+
+async function startBrowserRender(entries, renderingIds, label) {
+    if (!window.BrowserRenderer) {
+        showNotice('Renderer browser belum siap', 'Modul render browser belum termuat. Coba refresh halaman ini.');
+        return;
+    }
+    if (!window.BrowserRenderer.isSupported()) {
+        showNotice('Browser tidak mendukung', 'Browser ini belum mendukung WebCodecs. Pakai Chrome/Edge terbaru, atau pilih server lokal.');
+        return;
+    }
+
+    const settings = currentSettings();
+    const controller = new AbortController();
+    const job = {
+        id: `browser-${uid()}`,
+        state: 'rendering',
+        phase: 'Merender di browser',
+        detail: `Menyiapkan renderer browser untuk ${label}...`,
+        progress: 0,
+        format: 'mp4',
+        error: null,
+        results: entries.map((entry, index) => ({
+            index,
+            name: kodeLabel(entry),
+            downloadName: downloadBaseName(entry),
+            state: 'queued',
+            progress: 0,
+            error: null,
+            url: null,
+            bytes: 0
+        }))
+    };
+
+    state.currentJob = job;
+    state.abortController = controller;
+    state.renderingIds = renderingIds.slice();
+    renderingIds.forEach(id => state.renderedOutputs.delete(id));
+    renderShortcuts();
+    renderBtn.disabled = true;
+    $('renderAllBtn').disabled = true;
+    cancelBtn.hidden = false;
+    cancelBtn.disabled = false;
+    document.body.classList.add('rendering');
+    updateJobUI(job);
+
+    const designWidth = Math.max(240, Math.round(frame.clientWidth || 640));
+    const designHeight = Math.max(135, Math.round(frame.clientHeight || 360));
+    const warnings = [];
+    let lastUiUpdate = 0;
+
+    try {
+        for (let index = 0; index < entries.length; index++) {
+            if (controller.signal.aborted) throw new DOMException('Dibatalkan', 'AbortError');
+            const entry = entries[index];
+            const item = job.results[index];
+            item.state = 'rendering';
+            job.phase = `Merender ${kodeLabel(entry)}`;
+            job.detail = 'Menyiapkan frame di browser...';
+            updateJobUI(job);
+
+            const output = await window.BrowserRenderer.render({
+                code: entry.code,
+                width: settings.width,
+                height: settings.height,
+                fps: settings.fps,
+                duration: settings.duration,
+                designWidth,
+                designHeight,
+                transparent: settings.transparent,
+                audioFile: state.audioFile,
+                signal: controller.signal,
+                onProgress(progress) {
+                    item.progress = progress.percent;
+                    job.progress = ((index + progress.percent / 100) / entries.length) * 100;
+                    const now = performance.now();
+                    if (now - lastUiUpdate < 100 && progress.frame !== progress.totalFrames) return;
+                    lastUiUpdate = now;
+                    if (progress.phase === 'prepare') job.detail = 'Menyiapkan encoder browser...';
+                    else if (progress.phase === 'audio') job.detail = 'Mengenkode audio...';
+                    else job.detail = `${kodeLabel(entry)} • frame ${progress.frame}/${progress.totalFrames}${progress.phase === 'dom' ? ' • mode DOM (lebih lambat)' : ''}`;
+                    updateJobUI(job);
+                }
+            });
+
+            const url = URL.createObjectURL(output.blob);
+            Object.assign(item, {
+                state: 'done',
+                progress: 100,
+                url,
+                bytes: output.blob.size,
+                downloadName: downloadBaseName(entry)
+            });
+            warnings.push(...(output.warnings || []));
+            state.renderedOutputs.set(renderingIds[index], {
+                name: kodeLabel(entry),
+                downloadName: downloadBaseName(entry),
+                format: 'mp4',
+                url,
+                bytes: output.blob.size,
+                index
+            });
+            job.progress = ((index + 1) / entries.length) * 100;
+            renderShortcuts();
+        }
+
+        job.state = 'done';
+        job.phase = 'Selesai';
+        job.progress = 100;
+        job.detail = `${entries.length} video siap diunduh dari browser.`;
+        updateJobUI(job);
+        if (warnings.length) showNotice('Render selesai dengan catatan', warnings.join('\n'));
+    } catch (error) {
+        const canceled = controller.signal.aborted || error.name === 'AbortError';
+        job.state = canceled ? 'canceled' : 'error';
+        job.phase = canceled ? 'Dibatalkan' : 'Gagal';
+        job.error = canceled ? null : String(error.message || error);
+        job.detail = canceled ? 'Render dihentikan.' : job.error;
+        job.results.forEach(item => {
+            if (item.state === 'rendering' || item.state === 'queued') {
+                item.state = canceled ? 'canceled' : 'error';
+                item.error = job.error || 'Dibatalkan';
+            }
+        });
+        updateJobUI(job);
+        if (!canceled) showNotice('Render gagal', job.error);
+    } finally {
+        state.abortController = null;
+        resetRenderControls();
+        updateDownloadButtons();
     }
 }
 
@@ -771,6 +941,12 @@ $('renderAllBtn').onclick = async () => {
 };
 
 cancelBtn.onclick = async () => {
+    if (state.abortController) {
+        cancelBtn.disabled = true;
+        state.abortController.abort();
+        statusDetail.textContent = 'Menghentikan render...';
+        return;
+    }
     const job = state.currentJob;
     if (!job) return;
     cancelBtn.disabled = true;
@@ -1053,6 +1229,7 @@ async function init() {
         if (savedSettings.duration) durationEl.value = String(savedSettings.duration);
         if (savedSettings.format) outputFormatEl.value = savedSettings.format;
         if (savedSettings.encoder && encoderEl) encoderEl.value = savedSettings.encoder;
+        if (savedSettings.engine && engineEl) engineEl.value = savedSettings.engine;
         transparentEl.checked = Boolean(savedSettings.transparent);
     }
 
@@ -1098,15 +1275,24 @@ async function init() {
     try {
         const response = await fetch('/api/health');
         const health = await response.json();
-        if (response.ok && health.ok) {
-            $('engineStatus').textContent = 'Engine lokal aktif';
-            $('engineStatus').title = `Chrome: ${health.chrome}\nFFmpeg: ${health.ffmpeg}`;
-        } else {
-            $('engineStatus').textContent = 'Engine tidak tersedia';
-        }
+        if (!response.ok || !health.ok) throw new Error('Engine tidak tersedia');
+        state.serverAvailable = true;
+        $('engineStatus').textContent = 'Engine server aktif';
+        $('engineStatus').title = `Chrome: ${health.chrome}\nFFmpeg: ${health.ffmpeg}`;
     } catch {
-        $('engineStatus').textContent = 'Jalankan lewat: npm start';
+        state.serverAvailable = false;
+        $('engineStatus').textContent = 'Mode browser • render di komputer kamu';
+        $('engineStatus').title = 'Tidak ada server render. Semua render berjalan di browser.';
+        if (engineEl) {
+            engineEl.value = 'browser';
+            const serverOption = engineEl.querySelector('option[value="server"]');
+            if (serverOption) {
+                serverOption.disabled = true;
+                serverOption.textContent = 'Server lokal • tidak tersedia';
+            }
+        }
     }
+    updateSettingsUI();
 }
 
 init();
