@@ -55,6 +55,8 @@ function findChrome() {
 }
 
 const CHROME_PATH = findChrome();
+// Set CHROME_SOFTWARE_RENDER=1 to force the old CPU-only Chrome rendering path.
+const SOFTWARE_RENDER = process.env.CHROME_SOFTWARE_RENDER === '1';
 if (!CHROME_PATH) {
     console.error('[setup] Chrome/Edge tidak ditemukan. Set CHROME_PATH ke file chrome.exe.');
     process.exit(1);
@@ -299,7 +301,7 @@ async function renderItem(job, item, browser, audio) {
 
             const timeMs = Math.round((frame * 1000) / fps);
             const samples = audioChunk(audio, timeMs);
-            await page.evaluate((t, data) => {
+            const renderError = await page.evaluate((t, data) => {
                 window.__audioData = data;
                 window.__renderError = null;
                 window.__vcError = null;
@@ -308,11 +310,10 @@ async function renderItem(job, item, browser, audio) {
                     if (window.__vc) window.__vc.tick(t);
                     if (typeof window.renderFrame === 'function') window.renderFrame(t, data);
                 } catch (error) {
-                    window.__renderError = String(error && error.message ? error.message : error);
+                    return String(error && error.message ? error.message : error);
                 }
+                return window.__vcError || null;
             }, timeMs, samples);
-
-            const renderError = await page.evaluate(() => window.__renderError || window.__vcError || null);
             if (renderError) throw new Error(`Gagal pada frame ${frame}: ${renderError}`);
 
             const screenshot = await page.screenshot({
@@ -373,6 +374,15 @@ async function renderJob(job) {
                 '--hide-scrollbars',
                 '--force-device-scale-factor=1',
                 '--mute-audio',
+                ...(SOFTWARE_RENDER
+                    ? ['--disable-gpu']
+                    : [
+                        '--enable-gpu-rasterization',
+                        '--ignore-gpu-blocklist',
+                        '--enable-zero-copy',
+                        '--use-angle=d3d11',
+                        '--force_high_performance_gpu'
+                    ]),
                 `--window-size=${job.settings.width},${job.settings.height}`
             ]
         });

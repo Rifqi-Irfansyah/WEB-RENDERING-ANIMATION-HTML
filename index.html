@@ -32,6 +32,10 @@
         <small>Code → Video · Local Renderer</small>
       </div>
     </div>
+    <a class="donate-btn" href="https://trakteer.id/30%20rifqi%20irfansyah/gift" target="_blank" rel="noopener noreferrer" title="Donate me via Trakteer" aria-label="Donate me via Trakteer">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      <span>Donate me</span>
+    </a>
     <div class="header-actions">
       <span class="local-status"><i></i><span id="engineStatus">Menghubungkan ke engine...</span></span>
       <div class="theme-switch" role="group" aria-label="Tema tampilan">
@@ -219,7 +223,23 @@
   </section>
 </div>
 
+<aside class="donation-board" id="donationBoard" aria-label="Top donasi bulan ini">
+  <div class="donation-board-head">
+    <span class="donation-board-title">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      Top Donasi
+    </span>
+    <button type="button" class="donation-board-toggle" id="donationBoardToggle" aria-expanded="true" aria-controls="donationBoardBody" title="Sembunyikan">−</button>
+  </div>
+  <div class="donation-board-body" id="donationBoardBody">
+    <ol class="donation-list" id="donationBoardList"></ol>
+    <p class="donation-empty" id="donationBoardEmpty" hidden>Belum ada donasi bulan ini. Jadilah yang pertama <span aria-hidden="true">💝</span></p>
+    <a class="donation-board-cta" href="https://trakteer.id/30%20rifqi%20irfansyah/gift" target="_blank" rel="noopener noreferrer">Dukung lewat Trakteer</a>
+  </div>
+</aside>
+
 <script type="module" src="./browser-renderer.js"></script>
 <script src="./app.js"></script>
+<script src="./donations.js"></script>
 </body>
 </html>

@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Panduan Membuat Video MP4 dari HTML Animasi</title>
+<style>
+  :root {
+    --ink: #1a2332;
+    --muted: #5a6b80;
+    --accent: #0f766e;
+    --accent-soft: #e6f4f1;
+    --warn: #b45309;
+    --warn-soft: #fef3e2;
+    --code-bg: #0f172a;
+    --code-ink: #e2e8f0;
+    --line: #d8e0ea;
+  }
+  * { box-sizing: border-box; }
+  @page { size: A4; margin: 14mm 12mm; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    font-size: 10.5pt;
+    line-height: 1.55;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  h1 { font-size: 23pt; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.4px; }
+  h2 { font-size: 14.5pt; margin: 26px 0 8px; padding-bottom: 5px; border-bottom: 2px solid var(--accent); color: var(--accent); }
+  h3 { font-size: 11.5pt; margin: 16px 0 5px; }
+  p { margin: 7px 0; }
+  ul, ol { margin: 7px 0; padding-left: 22px; }
+  li { margin: 3px 0; }
+  .lead { color: var(--muted); font-size: 11pt; margin: 4px 0 0; }
+  .badges { margin-top: 10px; }
+  .badge {
+    display: inline-block; border: 1px solid var(--line); border-radius: 999px;
+    padding: 2px 10px; font-size: 8.5pt; color: var(--muted); margin: 0 6px 6px 0;
+  }
+  .header {
+    border-radius: 10px;
+    background: linear-gradient(135deg, #0f766e 0%, #115e59 55%, #134e4a 100%);
+    color: #fff; padding: 22px 24px 18px;
+  }
+  .header h1 { color: #fff; }
+  .header .lead { color: #d1fae5; }
+  .header .badge { border-color: rgba(255,255,255,.35); color: #ecfdf5; }
+  .step {
+    border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px 10px;
+    margin: 10px 0; page-break-inside: avoid;
+  }
+  .step h3 { margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }
+  .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-size: 10pt; flex: 0 0 auto;
+  }
+  .callout {
+    border-radius: 8px; padding: 9px 13px; margin: 10px 0;
+    background: var(--accent-soft); border-left: 4px solid var(--accent);
+    page-break-inside: avoid;
+  }
+  .callout.warn { background: var(--warn-soft); border-left-color: var(--warn); }
+  .callout p { margin: 0; }
+  .callout b { color: inherit; }
+  pre {
+    background: var(--code-bg); color: var(--code-ink);
+    border-radius: 8px; padding: 12px 14px; margin: 9px 0;
+    font-family: Consolas, "Cascadia Mono", monospace;
+    font-size: 8pt; line-height: 1.5;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  code.inline {
+    background: #eef2f7; border: 1px solid var(--line); border-radius: 4px;
+    padding: 0 5px; font-family: Consolas, monospace; font-size: 8.8pt;
+  }
+  .shot {
+    border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+    margin: 10px 0 4px;
+  }
+  .shot img { display: block; width: 100%; max-height: 118mm; object-fit: cover; object-position: top; }
+  .caption { color: var(--muted); font-size: 8.5pt; margin: 3px 0 10px; }
+  table { border-collapse: collapse; width: 100%; margin: 9px 0; font-size: 9.3pt; }
+  th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; }
+  tr { page-break-inside: avoid; }
+  .kbd { background: #f1f5f9; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: 8.8pt; font-family: Consolas, monospace; }
+  .footer { margin-top: 28px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 8.5pt; }
+  .page-break { page-break-before: always; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mini { border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; }
+  .mini h4 { margin: 0 0 4px; font-size: 9.8pt; }
+  .mini p { margin: 0; font-size: 9.2pt; color: var(--muted); }
+  .no-break { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Membuat Video MP4 dari HTML Animasi</h1>
+  <p class="lead">Panduan langkah demi langkah: dari prompt ke AI gratis, menempel kode, sampai mengunduh hasil MP4.</p>
+  <div class="badges">
+    <span class="badge">Untuk pemula</span>
+    <span class="badge">AI gratis: Claude / Gemini / ChatGPT</span>
+    <span class="badge">Render di browser Anda</span>
+    <span class="badge">Target akurasi ±90%</span>
+  </div>
+</div>
+
+<h2>Alur Singkat</h2>
+<div class="two-col">
+  <div class="mini"><h4>1. Minta AI</h4><p>Beri tema, minta satu file HTML animasi yang siap dirender.</p></div>
+  <div class="mini"><h4>2. Tempel kode</h4><p>Buka web renderer, paste di editor HTML/JS, cek preview.</p></div>
+  <div class="mini"><h4>3. Render</h4><p>Atur resolusi, FPS, durasi. Render 100% di browser Anda.</p></div>
+  <div class="mini"><h4>4. Unduh MP4</h4><p>Klik tombol unduh sebelum menutup tab. Selesai!</p></div>
+</div>
+
+<div class="callout">
+  <p><b>Prinsip penting:</b> semua proses render terjadi di <b>komputer Anda</b>, bukan di server. Tidak ada kode atau video yang diunggah ke mana pun. Hasil render hanya tersimpan di memori browser, jadi <b>selalu unduh MP4 sebelum menutup tab</b>.</p>
+</div>
+
+<h2>Yang Anda Butuhkan</h2>
+<ul>
+  <li>Laptop/PC dengan <b>Chrome atau Edge versi terbaru</b> (wajib mendukung WebCodecs). Firefox/Safari belum cocok.</li>
+  <li>Akun AI gratis: <b>claude.ai</b>, <b>gemini.google.com</b>, atau <b>chatgpt.com</b>.</li>
+  <li>Web renderer: <b>https://web-rendering-html.vercel.app</b> (buka di browser yang sama).</li>
+</ul>
+
+<h2 class="page-break">Langkah 1 — Buka AI</h2>
+<div class="step">
+  <h3><span class="num">1</span> Buka salah satu AI</h3>
+  <p>Chrome / Edge terbaru, lalu buka salah satu:</p>
+  <ul>
+    <li><b>claude.ai</b> (di panduan ini contohnya memakai Claude versi gratis)</li>
+    <li><b>gemini.google.com</b></li>
+    <li><b>chatgpt.com</b></li>
+  </ul>
+  <p>Di versi gratis biasanya ada batas jumlah pesan. Supaya hemat kuota: langsung kirim template lengkap di bawah dalam <b>satu pesan</b>, jangan mengobrol dulu.</p>
+</div>
+
+<h2>Langkah 2 — Kirim Prompt Template</h2>
+<p>Salin template berikut, lalu <b>ganti bagian dalam kurung kurawal</b> <code class="inline">{...}</code> sesuai selera Anda:</p>
+
+<pre>Kamu adalah motion designer &amp; frontend engineer.
+
+Buat SATU animasi motion graphic bertema {TEMA} dengan gaya visual {GAYA}.
+Durasi {DURASI} detik, {FPS} fps, target resolusi {RESOLUSI}.
+
+ATURAN OUTPUT (WAJIB):
+- Balas HANYA satu dokumen HTML lengkap dalam satu blok kode, tanpa penjelasan.
+- Gunakan HTML + CSS + JS inline. Tanpa aset eksternal, font eksternal, import, module, atau akses internet.
+- Gunakan &lt;canvas&gt; penuh layar (Canvas 2D).
+- Definisikan window.renderFrame = (timeMs, audioData) =&gt; { ... } yang menggambar
+  SATU frame utuh secara deterministik untuk waktu timeMs (milidetik).
+  Export video memanggil fungsi ini untuk setiap frame.
+- JANGAN memakai Math.random, Date, performance.now, setTimeout/setInterval
+  di dalam renderFrame. Gunakan parameter timeMs.
+- Animasi harus loop mulus: frame terakhir menyambung ke frame pertama
+  (periode {DURASI} detik).
+- Canvas mengikuti ukuran jendela (ada resize handler), devicePixelRatio maksimal 2.
+- Desain memenuhi seluruh kanvas, palet konsisten, tanpa teks/logo/watermark.
+- Background {BACKGROUND}.
+
+Gunakan scaffold ini dan isi hanya bagian drawScene:
+
+&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;
+&lt;style&gt;html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}canvas{display:block;width:100%;height:100%}&lt;/style&gt;
+&lt;/head&gt;&lt;body&gt;
+&lt;canvas id="scene"&gt;&lt;/canvas&gt;&lt;script&gt;
+(() =&gt; {
+  const LOOP_MS = {DURASI} * 1000;
+  const canvas = document.getElementById("scene");
+  const ctx = canvas.getContext("2d", { alpha: true });
+  let width = 1, height = 1;
+  function resize() {
+    width = Math.max(1, window.innerWidth);
+    height = Math.max(1, window.innerHeight);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize(); window.addEventListener("resize", resize);
+  function drawScene(timeMs, audioData) {
+    const t = ((timeMs % LOOP_MS) + LOOP_MS) % LOOP_MS;
+    ctx.clearRect(0, 0, width, height);
+    /* gambar animasi di sini */
+  }
+  window.renderFrame = (timeMs, audioData) =&gt; drawScene(timeMs, audioData);
+})();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;</pre>
+
+<h3>Contoh isian</h3>
+<table>
+  <tr><th>Bagian</th><th>Contoh</th></tr>
+  <tr><td>{TEMA}</td><td>energi matahari terbit</td></tr>
+  <tr><td>{GAYA}</td><td>flat vector minimalis</td></tr>
+  <tr><td>{DURASI}</td><td>10</td></tr>
+  <tr><td>{FPS}</td><td>30</td></tr>
+  <tr><td>{RESOLUSI}</td><td>1080×1080 (video kotak)</td></tr>
+  <tr><td>{BACKGROUND}</td><td>gradasi gelap biru ke ungu</td></tr>
+</table>
+
+<div class="callout warn">
+  <p><b>Peringatan:</b> Template ini hanya contoh. Anda bebas mengubah, menambah, atau mengurangi instruksinya: ganti gaya, minta elemen tertentu, minta palet warna khusus, minta lebih banyak partikel, dan sebagainya. Semakin spesifik dan jelas prompt Anda, semakin tinggi kemungkinan hasilnya bagus di percobaan pertama.</p>
+</div>
+
+<h2 class="page-break">Langkah 3 — Ambil Kode HTML dari AI</h2>
+<div class="step">
+  <h3><span class="num">2</span> Salin jawaban AI</h3>
+  <p>AI akan membalas dengan satu blok kode HTML. Klik tombol <b>Copy</b> pada blok kode tersebut (jangan menyalin teks penjelasannya).</p>
+  <p>Pastikan kode dimulai dari <code class="inline">&lt;!doctype html&gt;</code> dan diakhiri <code class="inline">&lt;/html&gt;</code>. Kalau AI memberi dua blok kode (misalnya CSS terpisah), minta sekali lagi: <i>"gabungkan menjadi satu file HTML lengkap"</i>.</p>
+</div>
+
+<h2>Langkah 4 — Tempel di Web Renderer</h2>
+<div class="shot"><img src="webapp.png" alt="Tampilan web renderer"></div>
+<p class="caption">Tampilan web renderer (80%) di https://web-rendering-html.vercel.app</p>
+<ol>
+  <li>Buka <b>https://web-rendering-html.vercel.app</b> di Chrome/Edge.</li>
+  <li><b>Tempel kode</b> ke kotak editor <b>HTML / JS</b> di panel kanan. Preview kecil di atas otomatis menampilkan animasinya.</li>
+  <li><b>Atur panel Export</b> di bawah: pilih resolusi (mulai dari 1920×1080), FPS (30 sudah cukup), durasi, dan <b>Tipe File: MP4</b>.</li>
+  <li>Pastikan <b>Render di: Browser • komputer kamu</b>. Jangan pilih mode server lokal.</li>
+  <li>Klik tombol <b>Render</b> (ikon film) di toolbar preview. Untuk semua kode sekaligus, klik <b>Render semua</b>.</li>
+  <li>Tunggu sampai progress mencapai <b>100%</b>. Durasi render tergantung panjang video dan tenaga komputer Anda.</li>
+  <li>Klik tombol <b>Unduh</b> (ikon panah bawah) pada hasil, atau <b>Unduh semua</b>. File MP4 langsung tersimpan ke folder Download.</li>
+</ol>
+
+<div class="callout">
+  <p><b>Simpan kode:</b> tombol <b>Simpan Code</b> menyimpan kode Anda di <b>localStorage browser</b> (di komputer Anda sendiri), bukan di server. Jadi aman privasinya, tapi menghapus data browser akan menghapus simpanan itu. Simpan juga kode HTML di file .html biasa sebagai cadangan.</p>
+</div>
+
+<h2>Tips Mencapai Akurasi ±90%</h2>
+<ul>
+  <li><b>Sebutkan durasi, FPS, dan resolusi</b> di prompt. AI tidak menebak angka.</li>
+  <li><b>Wajibkan <code class="inline">renderFrame(timeMs)</code> murni</b>: semua gambar ditentukan oleh <code class="inline">timeMs</code>, tanpa random/waktu sistem.</li>
+  <li><b>Larang aset eksternal</b> (gambar, font, CDN). Di server render tidak ada akses internet.</li>
+  <li><b>Uji preview dulu.</b> Kalau preview di web renderer mulus, hasil MP4 biasanya sama persis.</li>
+  <li><b>Mulai dari 1080p / 30 fps.</b> Naikkan ke 4K / 60 fps hanya jika perangkat kuat.</li>
+  <li><b>Satu animasi per jawaban AI.</b> Jangan campur beberapa animasi dalam satu chat agar konteks tidak hilang.
+  </li>
+  <li>Jika hasil kurang bagus, balas AI dengan koreksi spesifik: <i>"animasinya terlalu cepat di detik 5–7, perhalus transisinya"</i>.</li>
+</ul>
+
+<h2>Masalah Umum &amp; Solusi</h2>
+<table>
+  <tr><th>Gejala</th><th>Penyebab</th><th>Solusi</th></tr>
+  <tr>
+    <td>Preview kosong / layar hitam</td>
+    <td>Kode tidak lengkap atau error JS</td>
+    <td>Buka Console browser (<span class="kbd">F12</span> → Console). Minta AI memperbaiki error yang tampil.</td>
+  </tr>
+  <tr>
+    <td>Tombol render tidak bekerja</td>
+    <td>Browser tidak mendukung WebCodecs</td>
+    <td>Perbarui Chrome/Edge ke versi terbaru, buka di desktop (bukan HP).</td>
+  </tr>
+  <tr>
+    <td>Error "encoder H.264 tidak didukung"</td>
+    <td>Resolusi tidak didukung encoder</td>
+    <td>Turunkan resolusi (mis. 1920×1080) atau FPS.</td>
+  </tr>
+  <tr>
+    <td>Video hasil pecah / berkedip</td>
+    <td>Animasi memakai <code class="inline">Math.random</code> atau waktu sistem</td>
+    <td>Minta AI memastikan animasi hanya bergantung pada <code class="inline">timeMs</code>.</td>
+  </tr>
+  <tr>
+    <td>Render sangat lambat / tab crash</td>
+    <td>Video disimpan penuh di RAM browser</td>
+    <td>Turunkan resolusi/durasi, tutup tab lain, render per klip pendek.</td>
+  </tr>
+  <tr>
+    <td>Mode MOV tidak bisa dipilih</td>
+    <td>MOV/ProRes hanya untuk server lokal</td>
+    <td>Di web Vercel pakai MP4. MOV transparan butuh server lokal (npm start) di komputer sendiri.</td>
+  </tr>
+  <tr>
+    <td>Audio tidak ikut</td>
+    <td>Browser tidak mendukung encoder AAC</td>
+    <td>Perbarui Chrome/Edge terbaru; coba tanpa audio.</td>
+  </tr>
+</table>
+
+<h2>Catatan Penting</h2>
+<ul>
+  <li>Video yang dihasilkan di browser berformat <b>MP4 H.264</b>. Background transparan dibuang (MP4 tidak mendukung alpha); untuk transparan gunakan mode server lokal dengan MOV ProRes 4444.</li>
+  <li><b>Tidak ada yang disimpan di server:</b> kode disimpan di localStorage browser, hasil render hanya di memori, dan semua proses terjadi di perangkat pengguna. Inilah yang membuat web ini ringan dan hemat.</b></li>
+  <li>Semakin banyak pengunjung, semakin ringan server (hanya mengirim file statis). Beban terberat ada di perangkat masing-masing pengguna.</li>
+</ul>
+
+<div class="footer">
+  Panduan ini disusun untuk Rifqi Motion Studio (web-rendering-html) · web app: https://web-rendering-html.vercel.app · Dibuat dengan bantuan AI, 100% render di browser Anda.
+</div>
+
+</body>
+</html>

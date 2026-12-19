@@ -1,0 +1,5 @@
+[
+  { "name": "Nama Donatur", "amount": 50000 },
+  { "name": "Donatur Kedua", "amount": 25000 },
+  { "name": "Donatur Ketiga", "amount": 10000 }
+]
